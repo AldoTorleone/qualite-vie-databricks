@@ -41,6 +41,7 @@ notebooks/
   outils_ingestion.py         fonctions partagées (téléchargement, colonnes techniques, écriture)
   01_bronze_communes.py       référentiel des communes 2026 -> bronze.communes
   02_bronze_bpe.py            équipements BPE 2025 -> bronze.bpe, bronze.bpe_types
+  99_export_carte.py          table gold -> fichier JSON lu par la carte interactive
 dbt/qualite_vie/
   dbt_project.yml
   profiles.example.yml        modèle de connexion à adapter (ne pas committer le vrai)
@@ -50,6 +51,7 @@ dbt/qualite_vie/
   models/gold/                indicateurs et score (à venir)
   tests/                      tests métier écrits en SQL
 docs/sources.md               où télécharger chaque fichier, licence, millésime
+docs/format-export-carte.md   format du fichier JSON lu par la carte
 ```
 
 ## Démarrage
@@ -76,6 +78,11 @@ docs/sources.md               où télécharger chaque fichier, licence, millés
 7. **Lancer dbt.** La méthode (job Databricks ou dbt en local) sera fixée après
    la démonstration dbt du cours du 16 décembre. Le projet est déjà structuré
    pour `dbt build`.
+8. **Exporter pour la carte.** Exécuter `notebooks/99_export_carte.py`, puis
+   télécharger `indicateurs-communes.json` depuis le Volume
+   (Catalog > qualite_vie > gold > exports > Download) et le déposer dans le
+   dossier `export/` de la carte. Tant que la table gold n'existe pas, le
+   notebook produit un export de test (population).
 
 ## Règles de travail
 
@@ -96,5 +103,6 @@ docs/sources.md               où télécharger chaque fichier, licence, millés
 - [ ] Bronze et silver : délinquance communale (SSMSI)
 - [ ] Bronze et silver : accès aux médecins généralistes (APL, DREES)
 - [ ] Gold : indicateurs par commune, score pondéré, rang par département
-- [ ] Tableau de bord et export pour la carte
+- [x] Export JSON pour la carte (notebook 99, mode test avant le gold)
+- [ ] Tableau de bord Databricks
 - [ ] Slides et répétition de la présentation (livrables le 19 janvier)
