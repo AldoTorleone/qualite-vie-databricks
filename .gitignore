@@ -1,0 +1,28 @@
+# Données : elles vont dans le Volume Databricks, jamais dans Git
+data/
+*.csv
+*.json
+*.geojson
+*.parquet
+*.xlsx
+*.zip
+*.gz
+!dbt/qualite_vie/seeds/*.csv
+
+# dbt
+dbt/qualite_vie/target/
+dbt/qualite_vie/dbt_packages/
+dbt/qualite_vie/logs/
+dbt/qualite_vie/profiles.yml
+logs/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Éditeurs et systèmes
+.DS_Store
+.idea/
+.vscode/
