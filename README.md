@@ -37,6 +37,7 @@ géographie au 1er janvier 2026. Chaque source doit y être ramenée.
 ```
 notebooks/
   00_setup.py                 crée le catalogue, les schémas et le Volume (une seule fois)
+  00_test_acces_sources.py    vérifie quelles sources Databricks peut télécharger lui-même
   01_bronze_communes.py       référentiel des communes 2026 -> bronze.communes
 dbt/qualite_vie/
   dbt_project.yml
@@ -59,12 +60,17 @@ docs/sources.md               où télécharger chaque fichier, licence, millés
    l'URL de ce dépôt. Configurer d'abord un token GitHub dans
    Settings > Linked accounts.
 3. **Créer le catalogue.** Ouvrir `notebooks/00_setup.py` et l'exécuter.
-4. **Déposer les fichiers bruts.** Télécharger les fichiers listés dans
-   `docs/sources.md` et les déposer dans le Volume
+4. **Tester l'accès aux sources.** Exécuter `notebooks/00_test_acces_sources.py`.
+   Il indique, pour chaque source, si Databricks peut télécharger le fichier
+   lui-même (la Free Edition bloque une partie d'Internet).
+5. **Déposer les fichiers bloqués.** Pour chaque source signalée comme bloquée,
+   télécharger le fichier depuis son ordinateur (adresses dans
+   `docs/sources.md`) et le déposer dans le Volume
    `/Volumes/qualite_vie/bronze/fichiers_bruts/<source>/` (Catalog > qualite_vie >
-   bronze > fichiers_bruts > Upload).
-5. **Charger le bronze.** Exécuter `notebooks/01_bronze_communes.py`.
-6. **Lancer dbt.** La méthode (job Databricks ou dbt en local) sera fixée après
+   bronze > fichiers_bruts > Upload to this volume).
+6. **Charger le bronze.** Exécuter `notebooks/01_bronze_communes.py` : il
+   télécharge le fichier s'il le peut, sinon il utilise celui déposé dans le Volume.
+7. **Lancer dbt.** La méthode (job Databricks ou dbt en local) sera fixée après
    la démonstration dbt du cours du 16 décembre. Le projet est déjà structuré
    pour `dbt build`.
 
