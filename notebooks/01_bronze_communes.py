@@ -20,6 +20,10 @@
 
 # COMMAND ----------
 
+# MAGIC %run ./outils_ingestion
+
+# COMMAND ----------
+
 dbutils.widgets.text("catalog", "qualite_vie", "Catalogue")
 dbutils.widgets.text("millesime", "2026", "Millésime du COG")
 
@@ -44,23 +48,7 @@ URL_SOURCE = "https://cdn.jsdelivr.net/npm/@etalab/decoupage-administratif@6.0.0
 
 # COMMAND ----------
 
-import os
-import urllib.request
-
-if os.path.exists(fichier):
-    print(f"Fichier déjà présent : {fichier}")
-else:
-    try:
-        urllib.request.urlretrieve(URL_SOURCE, fichier)
-        print(f"Téléchargé : {fichier}")
-    except Exception as e:
-        raise RuntimeError(
-            f"Téléchargement impossible ({e}).\n"
-            f"Télécharge le fichier depuis ton ordinateur : {URL_SOURCE}\n"
-            f"puis dépose-le dans {dossier}/ sous le nom communes.json."
-        ) from e
-
-print(f"Taille : {os.path.getsize(fichier) / 1e6:.1f} Mo")
+recuperer_fichier(URL_SOURCE, fichier)
 
 # COMMAND ----------
 
@@ -77,20 +65,13 @@ print(f"Taille : {os.path.getsize(fichier) / 1e6:.1f} Mo")
 
 # COMMAND ----------
 
-from pyspark.sql import functions as F
-
 brut = (
     spark.read
     .option("multiLine", True)
     .json(fichier)
 )
 
-bronze = brut.select(
-    "*",
-    F.col("_metadata.file_path").alias("_source_file"),
-    F.current_timestamp().alias("_ingested_at"),
-    F.lit(millesime).alias("_millesime_cog"),
-)
+bronze = ajouter_colonnes_techniques(brut, millesime)
 
 bronze.printSchema()
 
@@ -126,17 +107,11 @@ display(
 
 # COMMAND ----------
 
-(
-    bronze.write
-    .mode("overwrite")
-    .option("overwriteSchema", "true")
-    .saveAsTable(table)
+ecrire_bronze(
+    bronze,
+    table,
+    f"Référentiel brut des communes au 1er janvier {millesime} (Etalab decoupage-administratif 6.0.0). Non filtré.",
 )
-
-spark.sql(f"""
-    COMMENT ON TABLE {table} IS
-    'Référentiel brut des communes au 1er janvier {millesime} (Etalab decoupage-administratif 6.0.0). Non filtré.'
-""")
 
 display(spark.sql(f"DESCRIBE HISTORY {table}").select("version", "timestamp", "operation", "operationMetrics"))
 
