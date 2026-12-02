@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: >
+      Tables brutes écrites par les notebooks d'ingestion (dossier notebooks/).
+      Elles reprennent les fichiers sources sans filtrage.
+    database: "{{ var('catalog') }}"
+    schema: bronze
+    tables:
+      - name: communes
+        description: >
+          Référentiel des communes au 1er janvier 2026 (Etalab decoupage-administratif
+          6.0.0), écrit par notebooks/01_bronze_communes.py. Contient aussi les communes
+          déléguées, associées et les arrondissements municipaux.
+        columns:
+          - name: code
+            description: Code INSEE (5 caractères ; 2A / 2B pour la Corse).
+          - name: type
+            description: commune-actuelle, commune-deleguee, commune-associee ou arrondissement-municipal.
+          - name: zone
+            description: metro, drom ou com (collectivités d'outre-mer).

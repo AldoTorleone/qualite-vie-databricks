@@ -1,0 +1,29 @@
+name: qualite_vie
+version: "0.1.0"
+config-version: 2
+
+profile: qualite_vie
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Catalogue Unity Catalog du projet (« workspace » si le catalogue n'a pas pu être créé)
+  catalog: qualite_vie
+  # Géographie de référence : toutes les sources sont ramenées aux communes de ce millésime
+  millesime_cog: 2026
+
+models:
+  qualite_vie:
+    silver:
+      +schema: silver
+      +materialized: table
+    # Tant que models/gold/ ne contient aucun modèle, dbt signale ce chemin
+    # comme inutilisé : l'avertissement est normal.
+    gold:
+      +schema: gold
+      +materialized: table

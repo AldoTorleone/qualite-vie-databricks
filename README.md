@@ -1,4 +1,91 @@
 # Qualité de vie des communes françaises
 
 Projet du cours « A journey into the world of Data using Databricks / Spark ».
-La structure du projet arrive par pull request.
+
+Nous construisons sur Databricks la chaîne de données d'une carte de la qualité
+de vie par commune : ingestion de sources publiques (INSEE, DVF, SSMSI, DREES),
+nettoyage, calcul d'indicateurs, puis un score par commune. Ce dépôt contient
+la partie data du projet (le MVP présenté en cours) ; la carte interactive
+consomme la table finale.
+
+## Architecture
+
+Le projet suit l'architecture médaillon vue en cours. Toutes les tables vivent
+dans le catalogue Unity Catalog `qualite_vie`.
+
+```
+Fichiers bruts                Bronze                 Silver                    Gold
+(Volume Unity Catalog)        données telles         nettoyées, une table      une ligne par commune
+                              qu'elles arrivent      par source, clé =         indicateurs et score
+                                                     code INSEE 2026
+communes.json  ──notebook──►  bronze.communes  ─dbt─► silver.stg_communes  ─dbt─► gold.indicateurs_commune
+BPE, DVF, ...  ──notebook──►  bronze.<source>  ─dbt─► silver.stg_<source>  ─dbt─► gold.score_commune
+```
+
+- **Bronze** (notebooks PySpark, dossier `notebooks/`) : on lit les fichiers
+  bruts du Volume et on les écrit en tables Delta sans rien filtrer, avec la
+  trace de leur origine (`_source_file`, `_ingested_at`).
+- **Silver et gold** (dbt, dossier `dbt/qualite_vie/`) : nettoyage, jointures sur
+  le code INSEE, indicateurs et score, avec des tests et une documentation
+  générés par dbt.
+
+La clé de toutes les jointures est le code INSEE de la commune, dans la
+géographie au 1er janvier 2026. Chaque source doit y être ramenée.
+
+## Organisation du dépôt
+
+```
+notebooks/
+  00_setup.py                 crée le catalogue, les schémas et le Volume (une seule fois)
+  01_bronze_communes.py       référentiel des communes 2026 -> bronze.communes
+dbt/qualite_vie/
+  dbt_project.yml
+  profiles.example.yml        modèle de connexion à adapter (ne pas committer le vrai)
+  macros/                     noms de schémas silver / gold sans préfixe
+  models/sources.yml          tables bronze utilisées par dbt
+  models/silver/              une table propre par source
+  models/gold/                indicateurs et score (à venir)
+  tests/                      tests métier écrits en SQL
+docs/sources.md               où télécharger chaque fichier, licence, millésime
+```
+
+## Démarrage
+
+1. **Un seul workspace pour le binôme.** Sur la Free Edition, un catalogue n'est
+   visible que dans le workspace où il a été créé. L'un de nous invite l'autre
+   dans son workspace (Settings > Identity and access > Users) pour partager
+   les mêmes tables et les mêmes fichiers.
+2. **Relier le dépôt.** Dans Databricks : Workspace > Create > Git folder, avec
+   l'URL de ce dépôt. Configurer d'abord un token GitHub dans
+   Settings > Linked accounts.
+3. **Créer le catalogue.** Ouvrir `notebooks/00_setup.py` et l'exécuter.
+4. **Déposer les fichiers bruts.** Télécharger les fichiers listés dans
+   `docs/sources.md` et les déposer dans le Volume
+   `/Volumes/qualite_vie/bronze/fichiers_bruts/<source>/` (Catalog > qualite_vie >
+   bronze > fichiers_bruts > Upload).
+5. **Charger le bronze.** Exécuter `notebooks/01_bronze_communes.py`.
+6. **Lancer dbt.** La méthode (job Databricks ou dbt en local) sera fixée après
+   la démonstration dbt du cours du 16 décembre. Le projet est déjà structuré
+   pour `dbt build`.
+
+## Règles de travail
+
+- On ne travaille jamais directement sur `main` : une branche par
+  fonctionnalité, puis une pull request relue par l'autre membre du binôme.
+- Pas de données dans Git (fichiers bruts, exports). Elles vont dans le Volume.
+- Pas de secrets dans Git : le vrai `profiles.yml` et les tokens restent en
+  local ou dans les secrets Databricks.
+- Chaque table et chaque colonne importante est documentée dans les fichiers
+  `.yml` de dbt.
+
+## Feuille de route du MVP
+
+- [x] Structure du dépôt, catalogue, référentiel des communes en bronze
+- [x] Modèle silver des communes et premiers tests
+- [ ] Bronze et silver : équipements (BPE)
+- [ ] Bronze et silver : prix immobiliers (DVF), partitionné par année
+- [ ] Bronze et silver : délinquance communale (SSMSI)
+- [ ] Bronze et silver : accès aux médecins généralistes (APL, DREES)
+- [ ] Gold : indicateurs par commune, score pondéré, rang par département
+- [ ] Tableau de bord et export pour la carte
+- [ ] Slides et répétition de la présentation (livrables le 19 janvier)
