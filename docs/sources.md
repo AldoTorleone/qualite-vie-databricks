@@ -4,9 +4,21 @@ Toutes les sources sont des données publiques ouvertes. Chaque fichier
 téléchargé est déposé dans le Volume, dans le dossier de sa source :
 `/Volumes/qualite_vie/bronze/fichiers_bruts/<dossier>/`.
 
-Sur la Free Edition, l'accès Internet des notebooks est limité à certains
-domaines : le plus simple est de télécharger chaque fichier depuis son
-ordinateur, puis de le déposer dans le Volume.
+## Téléchargement automatique ou manuel ?
+
+Sur la Free Edition, les notebooks n'accèdent qu'à certains domaines Internet,
+et la liste n'est pas publiée. Le notebook `00_test_acces_sources` teste chaque
+domaine utilisé ici :
+
+- **source joignable** : le notebook bronze télécharge lui-même le fichier.
+  C'est la meilleure option, car tout le pipeline se rejoue sans intervention.
+- **source bloquée** : on télécharge le fichier une fois depuis son ordinateur
+  et on le dépose dans le Volume. Le notebook bronze lit alors ce fichier. C'est
+  une pratique courante en entreprise : une « zone de dépôt » alimentée à la
+  main ou par un outil externe, que le pipeline prend en charge ensuite.
+
+Dans les deux cas, le fichier brut reste dans le Volume : on peut toujours
+réingérer sans retélécharger.
 
 | Dossier | Source | Producteur | Format | Maille | Licence | Statut |
 |---|---|---|---|---|---|---|
