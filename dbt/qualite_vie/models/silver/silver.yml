@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: stg_communes
+    description: >
+      Communes actuelles de métropole et des DROM au 1er janvier 2026, une ligne par
+      commune. Table pivot : toutes les sources y sont jointes par code_insee.
+      Paris, Lyon et Marseille sont des communes uniques (leurs arrondissements sont exclus).
+    columns:
+      - name: code_insee
+        description: Code INSEE de la commune, clé de toutes les jointures.
+        data_tests:
+          - unique
+          - not_null
+      - name: nom
+        description: Nom officiel avec accents.
+        data_tests:
+          - not_null
+      - name: code_departement
+        description: Code du département (2 ou 3 caractères, 2A / 2B pour la Corse).
+        data_tests:
+          - not_null
+      - name: code_region
+        description: Code de la région.
+        data_tests:
+          - not_null
+      - name: zone
+        description: metro (métropole) ou drom (départements et régions d'outre-mer).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["metro", "drom"]
+      - name: population
+        description: >
+          Population légale INSEE reprise par Etalab. Pour Mayotte, le paquet reprend
+          la population de 2017.
+        data_tests:
+          - not_null
+      - name: codes_postaux
+        description: Liste des codes postaux de la commune (une commune peut en avoir plusieurs).
+      - name: millesime_cog
+        description: Géographie de référence (Code officiel géographique).
+      - name: _ingested_at
+        description: Date du chargement de la ligne en bronze.

@@ -1,0 +1,20 @@
+# Modèle de connexion dbt -> Databricks.
+#
+# Copier ce fichier en profiles.yml (dans ce dossier ou dans ~/.dbt/) et le
+# compléter. Le vrai profiles.yml est ignoré par Git : il ne doit jamais être
+# committé. Le token est lu dans une variable d'environnement.
+#
+# host et http_path : Databricks > SQL Warehouses > (le warehouse) > Connection details.
+# Cette configuration sera ajustée après la démonstration dbt du cours.
+
+qualite_vie:
+  target: dev
+  outputs:
+    dev:
+      type: databricks
+      host: dbc-xxxxxxxx-xxxx.cloud.databricks.com
+      http_path: /sql/1.0/warehouses/xxxxxxxxxxxxxxxx
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      catalog: qualite_vie
+      schema: silver   # schéma par défaut ; chaque dossier de modèles fixe le sien
+      threads: 4
