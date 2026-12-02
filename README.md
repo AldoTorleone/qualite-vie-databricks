@@ -38,7 +38,9 @@ géographie au 1er janvier 2026. Chaque source doit y être ramenée.
 notebooks/
   00_setup.py                 crée le catalogue, les schémas et le Volume (une seule fois)
   00_test_acces_sources.py    vérifie quelles sources Databricks peut télécharger lui-même
+  outils_ingestion.py         fonctions partagées (téléchargement, colonnes techniques, écriture)
   01_bronze_communes.py       référentiel des communes 2026 -> bronze.communes
+  02_bronze_bpe.py            équipements BPE 2025 -> bronze.bpe, bronze.bpe_types
 dbt/qualite_vie/
   dbt_project.yml
   profiles.example.yml        modèle de connexion à adapter (ne pas committer le vrai)
@@ -68,8 +70,9 @@ docs/sources.md               où télécharger chaque fichier, licence, millés
    `docs/sources.md`) et le déposer dans le Volume
    `/Volumes/qualite_vie/bronze/fichiers_bruts/<source>/` (Catalog > qualite_vie >
    bronze > fichiers_bruts > Upload to this volume).
-6. **Charger le bronze.** Exécuter `notebooks/01_bronze_communes.py` : il
-   télécharge le fichier s'il le peut, sinon il utilise celui déposé dans le Volume.
+6. **Charger le bronze.** Exécuter les notebooks numérotés dans l'ordre
+   (`01_bronze_communes`, `02_bronze_bpe`…) : chacun télécharge ses fichiers
+   s'il le peut, sinon il utilise ceux déposés dans le Volume.
 7. **Lancer dbt.** La méthode (job Databricks ou dbt en local) sera fixée après
    la démonstration dbt du cours du 16 décembre. Le projet est déjà structuré
    pour `dbt build`.
