@@ -71,9 +71,11 @@ assert "code_insee" in df.columns, "La table doit avoir une colonne code_insee (
 # MAGIC
 # MAGIC La carte affiche pour chaque indicateur un libellé, une unité, un nombre de décimales,
 # MAGIC une source et un sens (1 : plus c'est haut, mieux c'est ; -1 : l'inverse ; 0 : neutre).
-# MAGIC Ces descriptions viennent de la table `gold.indicateurs_meta` (prévue comme seed dbt,
-# MAGIC colonnes `id, label, unite, decimales, source, sens, description`). Sans elle, toutes
-# MAGIC les colonnes numériques sont exportées, avec leur nom pour libellé.
+# MAGIC Ces descriptions viennent de la table `gold.indicateurs_meta` (seed dbt
+# MAGIC `seeds/indicateurs_meta.csv`, colonnes `ordre, id, label, unite, decimales, source, sens,
+# MAGIC description`). Seules les colonnes décrites sont exportées, dans l'ordre de `ordre` ; les
+# MAGIC compteurs bruts du gold (`nb_equipements`…) restent dans Databricks. Sans cette table,
+# MAGIC toutes les colonnes numériques sont exportées, avec leur nom pour libellé.
 
 # COMMAND ----------
 
@@ -86,7 +88,10 @@ if mode_test:
     indicateurs = [{"id": "population", "label": "Population", "unite": "hab.", "decimales": 0,
                     "source": "INSEE, populations légales (via Etalab)", "sens": 0, "description": ""}]
 elif spark.catalog.tableExists(table_meta):
-    lignes_meta = spark.table(table_meta).collect()
+    meta_df = spark.table(table_meta)
+    if "ordre" in meta_df.columns:  # ordre de la liste déroulante de la carte
+        meta_df = meta_df.orderBy("ordre")
+    lignes_meta = meta_df.collect()
     indicateurs = [
         {
             "id": r["id"],

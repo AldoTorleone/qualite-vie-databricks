@@ -11,6 +11,10 @@ test-paths: ["tests"]
 
 clean-targets: ["target", "dbt_packages"]
 
+flags:
+  # Pas d'envoi de statistiques d'usage à dbt Labs (et pas d'appel réseau inutile)
+  send_anonymous_usage_stats: false
+
 vars:
   # Catalogue Unity Catalog du projet (« workspace » si le catalogue n'a pas pu être créé)
   catalog: qualite_vie
@@ -22,8 +26,11 @@ models:
     silver:
       +schema: silver
       +materialized: table
-    # Tant que models/gold/ ne contient aucun modèle, dbt signale ce chemin
-    # comme inutilisé : l'avertissement est normal.
     gold:
       +schema: gold
       +materialized: table
+
+seeds:
+  qualite_vie:
+    # Petits fichiers de paramètres versionnés : description des indicateurs, poids du score
+    +schema: gold

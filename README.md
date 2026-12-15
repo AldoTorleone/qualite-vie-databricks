@@ -41,15 +41,17 @@ notebooks/
   outils_ingestion.py         fonctions partagées (téléchargement, colonnes techniques, écriture)
   01_bronze_communes.py       référentiel des communes 2026 -> bronze.communes
   02_bronze_bpe.py            équipements BPE 2025 -> bronze.bpe, bronze.bpe_types
+  03_dbt_build.py             lance dbt build depuis Databricks (silver, gold, seeds, tests)
   99_export_carte.py          table gold -> fichier JSON lu par la carte interactive
 dbt/qualite_vie/
   dbt_project.yml
   profiles.example.yml        modèle de connexion à adapter (ne pas committer le vrai)
   macros/                     noms de schémas silver / gold sans préfixe
   models/sources.yml          tables bronze utilisées par dbt
-  models/silver/              une table propre par source
-  models/gold/                indicateurs et score (à venir)
-  tests/                      tests métier écrits en SQL
+  models/silver/              communes, table de passage des codes, équipements BPE
+  models/gold/                indicateurs_commune : une ligne par commune, score, rang
+  seeds/                      description des indicateurs, poids du score (CSV versionnés)
+  tests/                      tests métier écrits en SQL (+ tests/generic/)
 docs/sources.md               où télécharger chaque fichier, licence, millésime
 docs/format-export-carte.md   format du fichier JSON lu par la carte
 ```
@@ -75,9 +77,11 @@ docs/format-export-carte.md   format du fichier JSON lu par la carte
 6. **Charger le bronze.** Exécuter les notebooks numérotés dans l'ordre
    (`01_bronze_communes`, `02_bronze_bpe`…) : chacun télécharge ses fichiers
    s'il le peut, sinon il utilise ceux déposés dans le Volume.
-7. **Lancer dbt.** La méthode (job Databricks ou dbt en local) sera fixée après
-   la démonstration dbt du cours du 16 décembre. Le projet est déjà structuré
-   pour `dbt build`.
+7. **Construire le silver et le gold.** Exécuter `notebooks/03_dbt_build.py` :
+   il installe dbt, se connecte au SQL warehouse du workspace avec l'identité de
+   la personne connectée (aucun token à créer) et lance `dbt build`. Un tableau
+   liste chaque modèle et chaque test avec son statut. dbt peut aussi être lancé
+   depuis un ordinateur avec `profiles.example.yml`, ou par un job Databricks.
 8. **Exporter pour la carte.** Exécuter `notebooks/99_export_carte.py`, puis
    télécharger `indicateurs-communes.json` depuis le Volume
    (Catalog > qualite_vie > gold > exports > Download) et le déposer dans le
@@ -98,11 +102,11 @@ docs/format-export-carte.md   format du fichier JSON lu par la carte
 
 - [x] Structure du dépôt, catalogue, référentiel des communes en bronze
 - [x] Modèle silver des communes et premiers tests
-- [ ] Bronze et silver : équipements (BPE)
+- [x] Bronze et silver : équipements (BPE), anciens codes et arrondissements convertis
 - [ ] Bronze et silver : prix immobiliers (DVF), partitionné par année
 - [ ] Bronze et silver : délinquance communale (SSMSI)
 - [ ] Bronze et silver : accès aux médecins généralistes (APL, DREES)
-- [ ] Gold : indicateurs par commune, score pondéré, rang par département
+- [x] Gold : indicateurs par commune, score pondéré, rang par département (BPE)
 - [x] Export JSON pour la carte (notebook 99, mode test avant le gold)
 - [ ] Tableau de bord Databricks
 - [ ] Slides et répétition de la présentation (livrables le 19 janvier)

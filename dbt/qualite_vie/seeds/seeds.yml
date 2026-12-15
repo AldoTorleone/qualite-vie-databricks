@@ -1,0 +1,43 @@
+version: 2
+
+seeds:
+  - name: indicateurs_meta
+    description: >
+      Description des indicateurs affichés sur la carte : libellé, unité, nombre de
+      décimales, source et sens (1 : plus c'est haut, mieux c'est ; -1 : l'inverse ;
+      0 : neutre). Lu par notebooks/99_export_carte.py, dans l'ordre de la colonne ordre.
+      Apostrophes typographiques (’) dans les textes : l'apostrophe droite casse le
+      chargement du seed avec certains adaptateurs.
+    config:
+      column_types:
+        ordre: int
+        decimales: int
+        sens: int
+    columns:
+      - name: id
+        description: Nom de la colonne dans indicateurs_commune.
+        data_tests:
+          - unique
+          - not_null
+      - name: sens
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [-1, 0, 1]
+                quote: false
+
+  - name: poids_score
+    description: >
+      Poids de chaque critère dans score_services. Modifier ce fichier puis relancer
+      dbt build suffit à recalculer le score : les choix sont versionnés dans Git.
+    config:
+      column_types:
+        poids: double
+    columns:
+      - name: critere
+        data_tests:
+          - unique
+          - not_null
+      - name: poids
+        data_tests:
+          - not_null
