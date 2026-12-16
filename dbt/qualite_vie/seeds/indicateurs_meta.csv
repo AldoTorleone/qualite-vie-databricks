@@ -1,0 +1,8 @@
+ordre,id,label,unite,decimales,source,sens,description
+1,score_services,Score d’accès aux services,sur 100,1,"INSEE, BPE 2025",1,"Moyenne pondérée des rangs des communes pour les services essentiels (poids 2), la diversité des équipements (poids 1) et les médecins généralistes (poids 1). 100 = commune la mieux placée."
+2,services_essentiels,Services essentiels présents,sur 5,0,"INSEE, BPE 2025",1,"Présence dans la commune d’une boulangerie, d’une épicerie ou supérette, d’une école, d’un médecin généraliste et d’une pharmacie."
+3,nb_types_equipements,Diversité des équipements,types sur 235,0,"INSEE, BPE 2025",1,"Nombre de types d’équipements différents présents dans la commune."
+4,medecins_generalistes_pour_10000_hab,Médecins généralistes,pour 10 000 hab.,1,"INSEE, BPE 2025",1,"Lieux d’exercice de médecins généralistes rapportés à la population."
+5,equipements_pour_1000_hab,Équipements,pour 1 000 hab.,1,"INSEE, BPE 2025",1,"Tous les équipements de la BPE rapportés à la population. Les très petites communes peuvent avoir des valeurs élevées."
+6,commerces_pour_1000_hab,Commerces,pour 1 000 hab.,1,"INSEE, BPE 2025",1,"Commerces de la BPE (domaine B) rapportés à la population."
+7,population,Population,hab.,0,"INSEE, populations légales (via Etalab)",0,"Population légale de la commune."

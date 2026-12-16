@@ -20,3 +20,25 @@ sources:
             description: commune-actuelle, commune-deleguee, commune-associee ou arrondissement-municipal.
           - name: zone
             description: metro, drom ou com (collectivités d'outre-mer).
+          - name: anciensCodes
+            description: Pour une commune actuelle, codes des communes qui ont fusionné avec elle.
+          - name: chefLieu
+            description: Pour une commune déléguée ou associée, code de la commune dont elle dépend.
+          - name: commune
+            description: Pour un arrondissement municipal, code de sa commune (75056, 69123 ou 13055).
+
+      - name: bpe
+        description: >
+          Base permanente des équipements 2025 (INSEE), fichier détail, une ligne par
+          équipement, écrit par notebooks/02_bronze_bpe.py. Codes communes en géographie
+          2025, arrondissements pour Paris, Lyon et Marseille. Contient des noms et des
+          adresses : seul le silver est utilisé ensuite.
+        columns:
+          - name: DEPCOM
+            description: Code de la commune de l'équipement (géographie 2025).
+          - name: DOM
+            description: Domaine (A à G).
+          - name: SDOM
+            description: Sous-domaine.
+          - name: TYPEQU
+            description: Type d'équipement (235 types, par exemple D265 = médecin généraliste).

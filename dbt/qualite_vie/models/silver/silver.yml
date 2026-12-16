@@ -42,3 +42,65 @@ models:
         description: Géographie de référence (Code officiel géographique).
       - name: _ingested_at
         description: Date du chargement de la ligne en bronze.
+
+  - name: passage_codes_communes
+    description: >
+      Correspondance entre un code commune utilisé par une source (code 2026, ancien
+      code d'une commune fusionnée, commune déléguée ou associée, arrondissement de
+      Paris, Lyon ou Marseille) et le code de la commune au 1er janvier 2026.
+    columns:
+      - name: code_source
+        description: Code tel qu'il apparaît dans une source.
+        data_tests:
+          - unique
+          - not_null
+      - name: code_insee
+        description: Code de la commune 2026 correspondante.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_communes')
+                field: code_insee
+      - name: motif
+        description: Raison de la correspondance (commune actuelle, arrondissement, ancien code…).
+
+  - name: stg_bpe
+    description: >
+      Équipements de la BPE 2025, une ligne par équipement, rattachés à leur commune
+      2026 (arrondissements regroupés, anciens codes convertis). Sans noms, adresses
+      ni coordonnées.
+    columns:
+      - name: code_commune_source
+        description: Code commune tel qu'il figure dans la BPE (géographie 2025).
+      - name: code_insee
+        description: >
+          Commune 2026 de l'équipement. Vide si le code ne correspond à aucune commune
+          de métropole ou des DROM : signalé en avertissement, sans bloquer.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_communes')
+                field: code_insee
+          - not_null:
+              config:
+                severity: warn
+      - name: rattachement
+        description: Comment le code de la BPE a été relié à la commune 2026 (voir passage_codes_communes).
+      - name: domaine
+        description: Domaine de l'équipement, de A (services aux particuliers) à G (tourisme).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["A", "B", "C", "D", "E", "F", "G"]
+      - name: sous_domaine
+        description: Sous-domaine (27 au total).
+      - name: type_equipement
+        description: Type d'équipement (235 types en 2025), par exemple D265 = médecin généraliste.
+        data_tests:
+          - not_null
+      - name: millesime_cog_source
+        description: Géographie dans laquelle la BPE code ses communes (2025).
+      - name: _ingested_at
+        description: Date du chargement en bronze.

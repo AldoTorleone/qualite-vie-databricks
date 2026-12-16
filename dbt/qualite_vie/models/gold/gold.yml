@@ -1,0 +1,68 @@
+version: 2
+
+models:
+  - name: indicateurs_commune
+    description: >
+      Une ligne par commune de métropole et des DROM (géographie 2026) : indicateurs
+      d'accès aux services calculés depuis la BPE 2025, score d'accès aux services et
+      rang dans le département. C'est la table exportée vers la carte
+      (notebooks/99_export_carte.py), avec le seed indicateurs_meta pour les libellés.
+    columns:
+      - name: code_insee
+        description: Code INSEE 2026 de la commune.
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_communes')
+                field: code_insee
+      - name: nom
+        description: Nom de la commune.
+      - name: code_departement
+        description: Code du département.
+      - name: population
+        description: Population légale.
+      - name: score_services
+        description: >
+          Score d'accès aux services, de 0 à 100 : moyenne pondérée des rangs centiles
+          de services_essentiels, nb_types_equipements et
+          medecins_generalistes_pour_10000_hab, avec les poids du seed poids_score.
+        data_tests:
+          - not_null
+          - valeurs_entre:
+              arguments:
+                min_value: 0
+                max_value: 100
+      - name: rang_departement
+        description: Rang de la commune dans son département selon le score (1 = meilleur score).
+        data_tests:
+          - not_null
+      - name: services_essentiels
+        description: >
+          Nombre de services essentiels présents dans la commune, de 0 à 5 : boulangerie,
+          épicerie ou supérette, école, médecin généraliste, pharmacie.
+        data_tests:
+          - not_null
+          - valeurs_entre:
+              arguments:
+                min_value: 0
+                max_value: 5
+      - name: nb_types_equipements
+        description: Nombre de types d'équipements différents présents (sur 235).
+        data_tests:
+          - not_null
+      - name: medecins_generalistes_pour_10000_hab
+        description: Lieux d'exercice de médecins généralistes (D265) pour 10 000 habitants.
+      - name: equipements_pour_1000_hab
+        description: Tous les équipements de la BPE pour 1 000 habitants.
+      - name: commerces_pour_1000_hab
+        description: Équipements du domaine B (commerces) pour 1 000 habitants.
+      - name: nb_equipements
+        description: Nombre total d'équipements de la BPE dans la commune.
+      - name: nb_commerces
+        description: Nombre de commerces (domaine B).
+      - name: nb_medecins_generalistes
+        description: Nombre de lieux d'exercice de médecins généralistes (D265).
+      - name: nb_pharmacies
+        description: Nombre de pharmacies (D307).
